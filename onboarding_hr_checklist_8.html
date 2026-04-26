@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入社チェックリスト — HR管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d6;
+  --border2: #ccc9bc;
+  --text: #1a1917;
+  --text2: #6b6860;
+  --text3: #9c9a93;
+  --accent: #2d5a3d;
+  --accent-light: #e8f5ee;
+  --accent-mid: #b8e0cc;
+  --red: #8a2020; --red-bg: #fdeaea;
+  --amber: #7a5000; --amber-bg: #fef3dd;
+  --green: #1a6b4a; --green-bg: #e8f5ee;
+  --blue: #1a3d6b; --blue-bg: #e8effa;
+  --purple: #4a2a7a; --purple-bg: #f0eafa;
+  --r: 8px; --rl: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+/* SIDEBAR */
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 260px; min-width: 260px; background: var(--accent);
+  display: flex; flex-direction: column; padding: 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar-header { padding: 24px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.sidebar-header h1 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.55); font-family: 'DM Mono', monospace; }
+.sidebar-section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45); padding: 16px 20px 6px;
+  font-family: 'DM Mono', monospace; text-transform: uppercase;
+}
+.person-list { padding: 0 10px; flex: 1; }
+.person-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px; border-radius: var(--r);
+  cursor: pointer; margin-bottom: 2px;
+  transition: background 0.12s;
+  color: rgba(255,255,255,0.75);
+}
+.person-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.person-item.active { background: rgba(255,255,255,0.18); color: #fff; }
+.person-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.person-item.active .person-avatar { background: rgba(255,255,255,0.35); }
+.person-info { flex: 1; min-width: 0; }
+.person-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person-dept { font-size: 11px; opacity: 0.65; }
+.person-pct-badge {
+  font-size: 11px; font-family: 'DM Mono', monospace;
+  background: rgba(0,0,0,0.2); color: rgba(255,255,255,0.8);
+  padding: 2px 7px; border-radius: 99px; flex-shrink: 0;
+}
+.person-item.active .person-pct-badge { background: rgba(255,255,255,0.25); color: #fff; }
+.sidebar-add { padding: 12px 10px 20px; }
+.btn-add-person {
+  width: 100%; padding: 9px; border-radius: var(--r);
+  background: rgba(255,255,255,0.12); border: 1px dashed rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.75); font-size: 13px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
+  transition: background 0.12s, color 0.12s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-add-person:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* MAIN */
+.content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* TOP BAR */
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 16px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 10;
+}
+.topbar-name { font-size: 18px; font-weight: 700; flex: 1; }
+.topbar-name span { color: var(--text3); font-size: 13px; font-weight: 400; margin-left: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--r);
+  font-size: 13px; font-weight: 500; cursor: pointer; border: none;
+  font-family: 'Noto Sans JP', sans-serif; transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-outline { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-outline:hover { background: var(--surface2); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { opacity: 0.88; }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #f0c0c0; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* EMP INFO */
+.emp-section {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;
+}
+.emp-field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.emp-field label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; }
+.emp-field input {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 6px 10px; font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif; outline: none; color: var(--text);
+  transition: border-color 0.12s;
+}
+.emp-field input:focus { border-color: var(--accent); background: #fff; }
+
+/* PROGRESS */
+.progress-section {
+  margin: 20px 28px 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--rl); padding: 18px 22px;
+}
+.progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.progress-label { font-size: 13px; font-weight: 500; }
+.progress-pct { font-size: 26px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+.progress-track { height: 7px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat-chip { background: var(--surface2); border-radius: var(--r); padding: 10px 12px; text-align: center; }
+.stat-chip-val { font-size: 20px; font-weight: 700; font-family: 'DM Mono', monospace; }
+.stat-chip-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.stat-chip.done .stat-chip-val { color: var(--green); }
+.stat-chip.todo .stat-chip-val { color: var(--amber); }
+.stat-chip.high .stat-chip-val { color: var(--red); }
+
+/* CHECKLIST */
+.checklist-area { padding: 16px 28px 60px; }
+.category-section { margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rl); overflow: hidden; }
+.category-header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.cat-badge { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px; font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
+.category-header h2 { font-size: 13px; font-weight: 700; }
+.cat-prog { margin-left: auto; font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead th { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; padding: 7px 12px; background: var(--surface2); border-bottom: 1px solid var(--border); text-align: left; }
+th:nth-child(1) { width: 36px; }
+th:nth-child(2) { width: auto; }
+th:nth-child(3) { width: 100px; }
+th:nth-child(4) { width: 110px; }
+th:nth-child(5) { width: 66px; }
+th:nth-child(6) { width: 50px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #fafaf7; }
+tbody tr.is-done { background: #f8faf8; }
+tbody tr.is-done .task-name { text-decoration: line-through; color: var(--text3); }
+tbody tr.is-done td { color: var(--text3); }
+td { padding: 9px 12px; font-size: 13px; vertical-align: middle; }
+td.check-cell { text-align: center; padding: 9px 6px; }
+input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.task-name { font-weight: 500; }
+.task-memo { font-size: 11px; color: var(--text3); margin-top: 1px; font-weight: 400; }
+.priority-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; font-family: 'DM Mono', monospace; }
+.p-high   { background: var(--red-bg); color: var(--red); }
+.p-mid    { background: var(--amber-bg); color: var(--amber); }
+.p-low    { background: var(--green-bg); color: var(--green); }
+.p-target { background: var(--blue-bg); color: var(--blue); }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 15px; padding: 2px 4px; border-radius: 4px; transition: color 0.1s, background 0.1s; }
+.del-btn:hover { color: var(--red); background: var(--red-bg); }
+.add-row { padding: 9px 12px; border-top: 1px dashed var(--border2); background: var(--surface2); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.add-row input[type="text"], .add-row select { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r); padding: 5px 9px; font-size: 12px; font-family: 'Noto Sans JP', sans-serif; outline: none; color: var(--text); }
+.add-row input[type="text"]:focus, .add-row select:focus { border-color: var(--accent); }
+.add-task { flex: 1; min-width: 140px; }
+.add-owner { width: 85px; }
+.add-deadline { width: 105px; }
+.add-priority { width: 76px; }
+
+/* EMPTY STATE */
+.empty-state {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 80px 32px;
+  text-align: center; color: var(--text3);
+}
+.empty-state h2 { font-size: 16px; font-weight: 500; color: var(--text2); margin-bottom: 8px; }
+.empty-state p { font-size: 13px; margin-bottom: 24px; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex !important; }
+.modal {
+  background: var(--surface); border-radius: var(--rl);
+  padding: 28px; width: 400px; max-width: 92vw;
+  border: 1px solid var(--border);
+}
+.modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
+.modal-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.modal-field label { font-size: 12px; color: var(--text2); font-weight: 500; }
+.modal-field input {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 8px 11px; font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif; outline: none; color: var(--text);
+}
+.modal-field input:focus { border-color: var(--accent); background: #fff; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: #fff; padding: 9px 16px; border-radius: var(--r); font-size: 13px; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 200; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* EDIT */
+.edit-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 13px; padding: 2px 5px; border-radius: 4px; transition: color 0.1s, background 0.1s; }
+.edit-btn:hover { color: var(--blue); background: var(--blue-bg); }
+.modal-field select { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); padding: 8px 11px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; outline: none; color: var(--text); }
+.modal-field select:focus { border-color: var(--accent); background: #fff; }
+.modal-field textarea { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); padding: 8px 11px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; outline: none; color: var(--text); resize: vertical; min-height: 60px; width: 100%; }
+.modal-field textarea:focus { border-color: var(--accent); background: #fff; }
+
+/* OVERVIEW */
+.overview-section { padding: 20px 28px 60px; }
+.overview-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+.overview-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rl); overflow: hidden; }
+.overview-table th { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); text-align: left; }
+.overview-table td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.overview-table tr:last-child td { border-bottom: none; }
+.overview-table tr:hover { background: #fafaf7; }
+.mini-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.mini-bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; min-width: 80px; }
+.mini-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+.mini-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); min-width: 32px; }
+.ov-link { color: var(--accent); cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+
+@media print {
+  .sidebar, .topbar .btn, .btn-outline, .btn-danger, .add-row, .del-btn, .toast, .fab { display: none !important; }
+  .modal-overlay { display: none !important; }
+  .layout { display: block; }
+  .content { display: block; }
+  body { background: #fff; }
+}
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%; min-width: unset; height: auto;
+    position: relative; flex-direction: row;
+    flex-wrap: wrap; padding-bottom: 0;
+  }
+  .sidebar-header { flex: 1; padding: 14px 16px 12px; }
+  .sidebar-header h1 { font-size: 14px; }
+  .sidebar-section-label { display: none; }
+  .person-list {
+    display: flex; flex-direction: row; flex-wrap: nowrap;
+    overflow-x: auto; padding: 0 10px 10px; gap: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .person-item {
+    flex-direction: column; align-items: center; text-align: center;
+    padding: 8px 10px; min-width: 72px; gap: 4px;
+  }
+  .person-info { display: none; }
+  .person-pct-badge { font-size: 10px; }
+  .person-avatar { width: 36px; height: 36px; font-size: 13px; }
+  .person-name-mini {
+    font-size: 10px; color: rgba(255,255,255,0.8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 68px;
+  }
+  .sidebar-add { display: none; }
+  .emp-section, .progress-section, .topbar { padding-left: 14px; padding-right: 14px; }
+  .checklist-area, .overview-section { padding: 10px 12px 100px; }
+  th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; }
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+  .topbar-name { font-size: 15px; width: 100%; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .modal { padding: 20px 16px; max-height: 90vh; overflow-y: auto; }
+  .modal-field input, .modal-field select, .modal-field textarea { font-size: 16px; }
+  .add-row { flex-wrap: wrap; }
+  .add-row input.add-task { width: 100%; }
+}
+
+/* FAB — スマホ用の入社者追加ボタン */
+.fab {
+  display: none;
+  position: fixed; bottom: 24px; right: 24px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: 28px; line-height: 1;
+  border: none; cursor: pointer; z-index: 50;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  align-items: center; justify-content: center;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.fab:active { transform: scale(0.93); }
+@media (max-width: 700px) {
+  .fab { display: flex; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>入社チェックリスト</h1>
+      <p>HR管理ダッシュボード</p>
+      <div style="margin-top:10px">
+        <button id="sync-btn" onclick="syncToSheets()" style="width:100%;padding:7px 10px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:#fff;font-size:12px;cursor:pointer;font-family:inherit" onmouseover="this.style.background='rgba(255,255,255,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.15)'">🔄 Sheetsに同期</button>
+        <p id="sync-status" style="font-size:10px;color:rgba(255,255,255,0.6);margin-top:5px;font-family:'DM Mono',monospace;min-height:14px"></p>
+      </div>
+    </div>
+    <div class="sidebar-section-label">入社者一覧</div>
+    <div class="person-list" id="person-list"></div>
+    <div class="sidebar-add">
+      <button class="btn-add-person" onclick="openAddModal()">＋ 入社者を追加</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content-area">
+    <div class="empty-state" id="empty-state">
+      <h2>入社者を選択してください</h2>
+      <p>左のサイドバーから入社者を選ぶか、<br>新しい入社者を追加してください。</p>
+      <button class="btn btn-accent" onclick="openAddModal()">＋ 入社者を追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PERSON MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h2>入社者を追加</h2>
+    <div class="modal-field"><label>氏名 *</label><input type="text" id="new-name" placeholder="山田 太郎" onkeydown="if(event.key==='Enter')submitAddPerson()"></div>
+    <div class="modal-field"><label>社員番号</label><input type="text" id="new-empno" placeholder="EMP-0001"></div>
+    <div class="modal-field"><label>部署</label><input type="text" id="new-dept" placeholder="営業部"></div>
+    <div class="modal-field"><label>入社日</label><input type="text" id="new-date" placeholder="2025年4月1日"></div>
+    <div class="modal-field"><label>担当HR</label><input type="text" id="new-hr" placeholder="人事 鈴木"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAddModal()">キャンセル</button>
+      <button class="btn btn-accent" onclick="submitAddPerson()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ITEM MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h2>タスクを編集</h2>
+    <div class="modal-field"><label>タスク名 *</label><input type="text" id="edit-task" placeholder="タスク名"></div>
+    <div class="modal-field"><label>担当</label><input type="text" id="edit-owner" placeholder="本人 / 人事"></div>
+    <div class="modal-field"><label>期限目安</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="text" id="edit-deadline" placeholder="入社1日目 または日付指定" style="flex:1">
+        <input type="date" id="edit-deadline-date" oninput="syncDateToText('edit-deadline-date','edit-deadline')">
+      </div>
+      <span style="font-size:11px;color:var(--text3);margin-top:3px;display:block">カレンダーで選ぶか、直接テキスト入力もできます</span>
+    </div>
+    <div class="modal-field"><label>優先度</label>
+      <select id="edit-priority">
+        <option value="high">必須</option>
+        <option value="mid">推奨</option>
+        <option value="low">任意</option>
+        <option value="target">対象者限定</option>
+      </select>
+    </div>
+    <div class="modal-field"><label>メモ</label><textarea id="edit-memo" placeholder="補足説明など"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEditModal()">キャンセル</button>
+      <button class="btn btn-accent" onclick="submitEditItem()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAB スマホ用追加ボタン -->
+<button class="fab" onclick="openAddModal()" title="入社者を追加">＋</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SKEY = 'hr_checklist_v1';
+
+const DEFAULT_CATEGORIES = [
+  { id:'docs', cat:'書類提出', badge:{bg:'#f0eafa',color:'#4a2a7a',label:'DOCS'},
+    items:[
+      {id:'d1',task:'雇用契約書への署名・返送',owner:'本人',deadline:'入社前日',priority:'high',memo:'2部署名し1部返送'},
+      {id:'d2',task:'住民票の写しの提出',owner:'本人',deadline:'入社1日目',priority:'high',memo:''},
+      {id:'d3',task:'マイナンバー関係書類の提出',owner:'本人',deadline:'入社1日目',priority:'high',memo:'本人確認書類も必要'},
+      {id:'d4',task:'源泉徴収票の提出（前職分）',owner:'本人',deadline:'入社2週間以内',priority:'mid',memo:'前職がある場合のみ'},
+      {id:'d5',task:'扶養控除等申告書の記入・提出',owner:'本人 / 人事',deadline:'入社1週間以内',priority:'mid',memo:''},
+      {id:'d6',task:'銀行口座情報の提出（給与振込先）',owner:'本人',deadline:'入社3日以内',priority:'high',memo:''},
+    ]
+  },
+  { id:'it', cat:'PC・システム設定', badge:{bg:'#e8effa',color:'#1a3d6b',label:'IT'},
+    items:[
+      {id:'i1',task:'PCの受け取り・初期セットアップ',owner:'情報システム',deadline:'入社1日目',priority:'high',memo:''},
+      {id:'i2',task:'社内メールアカウントの開設確認',owner:'情報システム',deadline:'入社1日目',priority:'high',memo:''},
+      {id:'i3',task:'各種業務システムへのアクセス権付与',owner:'情報システム',deadline:'入社1週間以内',priority:'high',memo:'申請ベースで対応'},
+      {id:'i4',task:'VPN・セキュリティソフトの設定',owner:'情報システム',deadline:'入社1日目',priority:'high',memo:'リモート勤務者は必須'},
+      {id:'i5',task:'社内チャットツールのアカウント設定',owner:'本人 / 情報システム',deadline:'入社1日目',priority:'mid',memo:'Slack / Teams等'},
+      {id:'i6',task:'パスワードポリシーの確認・設定',owner:'本人',deadline:'入社2日目',priority:'mid',memo:''},
+    ]
+  },
+  { id:'access', cat:'社員証・入館手続き', badge:{bg:'#fef3dd',color:'#7a5000',label:'ACCESS'},
+    items:[
+      {id:'a1',task:'社員証・IDカードの発行申請',owner:'人事 / 総務',deadline:'入社前日',priority:'high',memo:'顔写真データが必要'},
+      {id:'a2',task:'社員証の受け取り・動作確認',owner:'本人 / 総務',deadline:'入社1日目',priority:'high',memo:''},
+      {id:'a3',task:'入館証・セキュリティカードの設定',owner:'総務',deadline:'入社1日目',priority:'high',memo:'フロア権限の確認も'},
+      {id:'a4',task:'駐車場・駐輪場の利用申請（必要な方）',owner:'本人 / 総務',deadline:'入社1週間以内',priority:'low',memo:''},
+    ]
+  },
+  { id:'training', cat:'研修・オリエンテーション', badge:{bg:'#e8f5ee',color:'#1a6b4a',label:'TRAINING'},
+    items:[
+      {id:'t1',task:'会社説明・理念・組織図のオリエンテーション',owner:'人事',deadline:'入社1日目',priority:'high',memo:''},
+      {id:'t2',task:'就業規則・ハラスメント防止研修の受講',owner:'人事',deadline:'入社1週間以内',priority:'high',memo:'eラーニング可'},
+      {id:'t3',task:'情報セキュリティ研修の受講',owner:'情報システム',deadline:'入社2週間以内',priority:'high',memo:'テスト合格が必要'},
+      {id:'t4',task:'業務スキル研修スケジュールの確認・登録',owner:'本人 / 上長',deadline:'入社1週間以内',priority:'mid',memo:''},
+      {id:'t5',task:'OJT担当者・メンターとの顔合わせ',owner:'上長 / 人事',deadline:'入社1日目',priority:'mid',memo:''},
+      {id:'t6',task:'30日・60日・90日の目標設定面談',owner:'本人 / 上長',deadline:'入社1週間以内',priority:'mid',memo:''},
+    ]
+  },
+  { id:'other', cat:'各種手続き・環境整備', badge:{bg:'#f0efe9',color:'#444441',label:'OTHER'},
+    items:[
+      {id:'o1',task:'健康保険・厚生年金の加入手続き',owner:'人事',deadline:'入社5日以内',priority:'high',memo:'資格取得届の提出'},
+      {id:'o2',task:'通勤交通費の申請',owner:'本人 / 総務',deadline:'入社1週間以内',priority:'mid',memo:'定期代 or 実費精算'},
+      {id:'o3',task:'名刺の作成申請',owner:'本人 / 総務',deadline:'入社1週間以内',priority:'mid',memo:'肩書・部署を確認'},
+      {id:'o4',task:'緊急連絡先の登録',owner:'本人 / 人事',deadline:'入社1週間以内',priority:'mid',memo:''},
+      {id:'o5',task:'職場紹介・座席・備品の案内',owner:'総務 / 上長',deadline:'入社1日目',priority:'low',memo:''},
+    ]
+  }
+];
+
+let state = { persons: [], currentId: null };
+let autoSaveTimer = null;
+
+function load() {
+  try {
+    const s = localStorage.getItem(SKEY);
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+}
+function save() {
+  localStorage.setItem(SKEY, JSON.stringify(state));
+  showToast('保存しました');
+}
+
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxG-r0-nxAnBmfsCXft0YwVJzIwDr2k6oj2ICFWYhl44a_iQ9xEc7OKCkd-HJWgbiJs0g/exec';
+
+function buildSyncRows() {
+  const rows = [];
+  const pMap = { high:'必須', mid:'推奨', low:'任意', target:'対象者限定' };
+  state.persons.forEach(p => {
+    p.categories.forEach(cat => {
+      cat.items.forEach(item => {
+        rows.push([
+          p.empno||'', p.name||'', p.dept||'', p.date||'', p.hr||'',
+          cat.cat, item.task, item.owner, item.deadline,
+          pMap[item.priority]||item.priority,
+          item.done ? '完了' : '未完了',
+          item.memo||'',
+          new Date().toLocaleString('ja-JP')
+        ]);
+      });
+    });
+  });
+  return rows;
+}
+
+async function syncToSheets() {
+  const btn = document.getElementById('sync-btn');
+  const statusEl = document.getElementById('sync-status');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = '同期中…';
+  statusEl.textContent = '';
+  statusEl.style.color = 'rgba(255,255,255,0.6)';
+  try {
+    const rows = buildSyncRows();
+    await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'sync', rows })
+    });
+    const now = new Date().toLocaleTimeString('ja-JP');
+    statusEl.textContent = '最終同期: ' + now;
+    statusEl.style.color = 'rgba(180,230,200,0.9)';
+    showToast('同期しました (' + rows.length + '件)');
+  } catch(err) {
+    statusEl.textContent = '同期失敗: ' + err.message;
+    statusEl.style.color = 'rgba(255,160,160,0.9)';
+    showToast('同期失敗: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 Sheetsに同期';
+  }
+}
+function autoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    localStorage.setItem(SKEY, JSON.stringify(state));
+  }, 600);
+}
+
+function genId() { return 'p' + Date.now() + Math.random().toString(36).slice(2,6); }
+function escH(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function personPct(p) {
+  const all = p.categories.flatMap(c => c.items);
+  return all.length ? Math.round(all.filter(i=>i.done).length / all.length * 100) : 0;
+}
+
+function initials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.slice(0,2).toUpperCase();
+}
+
+/* ---- SIDEBAR ---- */
+function renderSidebar() {
+  const list = document.getElementById('person-list');
+  if (!state.persons.length) {
+    list.innerHTML = '<div style="padding:12px 10px;font-size:12px;color:rgba(255,255,255,0.4);">入社者がいません</div>';
+    return;
+  }
+  list.innerHTML = state.persons.map(p => {
+    const pct = personPct(p);
+    const active = p.id === state.currentId ? ' active' : '';
+    return `<div class="person-item${active}" onclick="selectPerson('${p.id}')">
+      <div class="person-avatar">${escH(initials(p.name))}</div>
+      <div class="person-info">
+        <div class="person-name">${escH(p.name)}</div>
+        <div class="person-dept">${escH(p.dept||'部署未設定')}</div>
+      </div>
+      <div class="person-name-mini">${escH(p.name)}</div>
+      <div class="person-pct-badge">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- SELECT PERSON ---- */
+function selectPerson(id) {
+  state.currentId = id;
+  renderSidebar();
+  renderMain();
+}
+
+/* ---- MAIN CONTENT ---- */
+function renderMain() {
+  const area = document.getElementById('content-area');
+  const p = state.persons.find(p => p.id === state.currentId);
+  if (!p) {
+    area.innerHTML = `<div class="empty-state" id="empty-state">
+      <h2>入社者を選択してください</h2>
+      <p>左のサイドバーから入社者を選ぶか、<br>新しい入社者を追加してください。</p>
+      <button class="btn btn-accent" onclick="openAddModal()">＋ 入社者を追加する</button>
+    </div>`;
+    return;
+  }
+
+  const allItems = p.categories.flatMap(c => c.items);
+  const total = allItems.length;
+  const done = allItems.filter(i=>i.done).length;
+  const todo = total - done;
+  const highTodo = allItems.filter(i=>i.priority==='high'&&!i.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  const catsHtml = p.categories.map(cat => {
+    const cdone = cat.items.filter(i=>i.done).length;
+    const rows = cat.items.map(item => buildRow(p.id, cat.id, item)).join('');
+    return `<div class="category-section">
+      <div class="category-header">
+        <span class="cat-badge" style="background:${escH(cat.badge.bg)};color:${escH(cat.badge.color)}">${escH(cat.badge.label)}</span>
+        <h2>${escH(cat.cat)}</h2>
+        <span class="cat-prog" id="catprog-${p.id}-${cat.id}">${cdone} / ${cat.items.length}</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>タスク</th><th>担当</th><th>期限目安</th><th>優先度</th><th></th></tr></thead>
+        <tbody id="tbody-${p.id}-${cat.id}">${rows}</tbody>
+      </table></div>
+      <div class="add-row">
+        <input type="text" class="add-task" id="addtask-${p.id}-${cat.id}" placeholder="タスクを追加…" onkeydown="if(event.key==='Enter')addItem('${p.id}','${cat.id}')">
+        <input type="text" class="add-owner" id="addowner-${p.id}-${cat.id}" placeholder="担当">
+        <input type="text" class="add-deadline" id="adddeadline-${p.id}-${cat.id}" placeholder="期限">
+        <input type="date" id="adddeadline-date-${p.id}-${cat.id}" style="width:130px" oninput="syncDateToText('adddeadline-date-${p.id}-${cat.id}','adddeadline-${p.id}-${cat.id}')">
+        <select class="add-priority" id="addpri-${p.id}-${cat.id}"><option value="high">必須</option><option value="mid" selected>推奨</option><option value="low">任意</option><option value="target">対象者限定</option></select>
+        <button class="btn btn-accent btn-sm" onclick="addItem('${p.id}','${cat.id}')">+ 追加</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="topbar">
+      <div class="topbar-name">${escH(p.name)}<span>${escH(p.dept||'')}</span></div>
+      <button class="btn btn-outline btn-sm" onclick="showOverview()">一覧に戻る</button>
+      <button class="btn btn-outline btn-sm" onclick="save()">💾 保存</button>
+      <button class="btn btn-outline btn-sm" onclick="syncToSheets()">🔄 Sheets同期</button>
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨 印刷</button>
+      <button class="btn btn-danger btn-sm" onclick="deletePerson('${p.id}')">削除</button>
+    </div>
+    <div class="emp-section">
+      <div class="emp-field"><label>氏名</label><input type="text" id="ef-name" value="${escH(p.name)}" oninput="updateEmp('${p.id}','name',this.value)"></div>
+      <div class="emp-field"><label>社員番号</label><input type="text" id="ef-empno" value="${escH(p.empno||'')}" oninput="updateEmp('${p.id}','empno',this.value)"></div>
+      <div class="emp-field"><label>部署</label><input type="text" id="ef-dept" value="${escH(p.dept||'')}" oninput="updateEmp('${p.id}','dept',this.value)"></div>
+      <div class="emp-field"><label>入社日</label><input type="text" id="ef-date" value="${escH(p.date||'')}" oninput="updateEmp('${p.id}','date',this.value)"></div>
+      <div class="emp-field"><label>担当HR</label><input type="text" id="ef-hr" value="${escH(p.hr||'')}" oninput="updateEmp('${p.id}','hr',this.value)"></div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-top"><span class="progress-label">進捗状況</span><span class="progress-pct" id="pct-${p.id}">${pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pfill-${p.id}" style="width:${pct}%"></div></div>
+      <div class="stats-row">
+        <div class="stat-chip"><div class="stat-chip-val" id="st-total-${p.id}">${total}</div><div class="stat-chip-label">総タスク</div></div>
+        <div class="stat-chip done"><div class="stat-chip-val" id="st-done-${p.id}">${done}</div><div class="stat-chip-label">完了</div></div>
+        <div class="stat-chip todo"><div class="stat-chip-val" id="st-todo-${p.id}">${todo}</div><div class="stat-chip-label">未完了</div></div>
+        <div class="stat-chip high"><div class="stat-chip-val" id="st-high-${p.id}">${highTodo}</div><div class="stat-chip-label">必須残り</div></div>
+      </div>
+    </div>
+    <div class="checklist-area">${catsHtml}</div>`;
+}
+
+function buildRow(pid, catId, item) {
+  const pMap = { high:'<span class="priority-badge p-high">必須</span>', mid:'<span class="priority-badge p-mid">推奨</span>', low:'<span class="priority-badge p-low">任意</span>', target:'<span class="priority-badge p-target">対象者限定</span>' };
+  const dc = item.done ? ' is-done' : '';
+  return `<tr id="row-${item.id}" class="${dc}">
+    <td class="check-cell"><input type="checkbox" ${item.done?'checked':''} onchange="toggleItem('${pid}','${catId}','${item.id}')"></td>
+    <td><div class="task-name">${escH(item.task)}</div>${item.memo?`<div class="task-memo">${escH(item.memo)}</div>`:''}</td>
+    <td>${escH(item.owner)}</td>
+    <td style="font-size:12px;color:var(--text2)">${escH(item.deadline)}</td>
+    <td>${pMap[item.priority]||''}</td>
+    <td style="display:flex;gap:4px;align-items:center">
+      <button class="edit-btn" onclick="openEditModal('${pid}','${catId}','${item.id}')" title="編集">✎</button>
+      <button class="del-btn" onclick="deleteItem('${pid}','${catId}','${item.id}')">×</button>
+    </td>
+  </tr>`;
+}
+
+function toggleItem(pid, catId, itemId) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  const item = cat.items.find(i=>i.id===itemId); if(!item) return;
+  item.done = !item.done;
+  const row = document.getElementById('row-'+itemId);
+  if(row){ item.done?row.classList.add('is-done'):row.classList.remove('is-done'); }
+  updateStats(pid);
+  updateCatProg(pid, catId);
+  renderSidebar();
+  autoSave();
+}
+
+let _editCtx = null;
+
+function syncDateToText(dateId, textId) {
+  const dateVal = document.getElementById(dateId).value;
+  if(!dateVal) return;
+  const d = new Date(dateVal);
+  const text = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  document.getElementById(textId).value = text;
+}
+
+function textToDateValue(text) {
+  const m = text.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if(m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  return '';
+}
+
+function openEditModal(pid, catId, itemId) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  const item = cat.items.find(i=>i.id===itemId); if(!item) return;
+  _editCtx = { pid, catId, itemId };
+  document.getElementById('edit-task').value = item.task;
+  document.getElementById('edit-owner').value = item.owner;
+  document.getElementById('edit-deadline').value = item.deadline;
+  document.getElementById('edit-deadline-date').value = textToDateValue(item.deadline);
+  document.getElementById('edit-priority').value = item.priority;
+  document.getElementById('edit-memo').value = item.memo || '';
+  document.getElementById('edit-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('edit-task').focus(), 50);
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  _editCtx = null;
+}
+
+function submitEditItem() {
+  if(!_editCtx) return;
+  const { pid, catId, itemId } = _editCtx;
+  const task = document.getElementById('edit-task').value.trim();
+  if(!task){ document.getElementById('edit-task').focus(); return; }
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  const item = cat.items.find(i=>i.id===itemId); if(!item) return;
+  item.task = task;
+  item.owner = document.getElementById('edit-owner').value.trim() || '—';
+  item.deadline = document.getElementById('edit-deadline').value.trim() || '—';
+  item.priority = document.getElementById('edit-priority').value;
+  item.memo = document.getElementById('edit-memo').value.trim();
+  const row = document.getElementById('row-'+itemId);
+  if(row) {
+    row.insertAdjacentHTML('afterend', buildRow(pid, catId, item));
+    row.remove();
+  }
+  closeEditModal();
+  updateStats(pid); updateCatProg(pid, catId);
+  autoSave();
+  showToast('更新しました');
+}
+
+function deleteItem(pid, catId, itemId) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  cat.items = cat.items.filter(i=>i.id!==itemId);
+  document.getElementById('row-'+itemId)?.remove();
+  updateStats(pid); updateCatProg(pid, catId); renderSidebar(); autoSave();
+  showToast('削除しました');
+}
+
+function addItem(pid, catId) {
+  const tk = document.getElementById(`addtask-${pid}-${catId}`);
+  const ow = document.getElementById(`addowner-${pid}-${catId}`);
+  const dl = document.getElementById(`adddeadline-${pid}-${catId}`);
+  const pr = document.getElementById(`addpri-${pid}-${catId}`);
+  const task = tk.value.trim(); if(!task){tk.focus();return;}
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  const ni = { id:'x'+Date.now(), task, owner:ow.value.trim()||'—', deadline:dl.value.trim()||'—', priority:pr.value, memo:'', done:false };
+  cat.items.push(ni);
+  const tbody = document.getElementById(`tbody-${pid}-${catId}`);
+  tbody.insertAdjacentHTML('beforeend', buildRow(pid, catId, ni));
+  tk.value=''; ow.value=''; dl.value=''; pr.value='mid';
+  updateStats(pid); updateCatProg(pid, catId); renderSidebar(); autoSave();
+  showToast('追加しました');
+}
+
+function updateStats(pid) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const all = p.categories.flatMap(c=>c.items);
+  const total=all.length, done=all.filter(i=>i.done).length;
+  const pct = total?Math.round(done/total*100):0;
+  const q = id => document.getElementById(id);
+  if(q(`pct-${pid}`)) q(`pct-${pid}`).textContent=pct+'%';
+  if(q(`pfill-${pid}`)) q(`pfill-${pid}`).style.width=pct+'%';
+  if(q(`st-total-${pid}`)) q(`st-total-${pid}`).textContent=total;
+  if(q(`st-done-${pid}`)) q(`st-done-${pid}`).textContent=done;
+  if(q(`st-todo-${pid}`)) q(`st-todo-${pid}`).textContent=total-done;
+  if(q(`st-high-${pid}`)) q(`st-high-${pid}`).textContent=all.filter(i=>i.priority==='high'&&!i.done).length;
+}
+
+function updateCatProg(pid, catId) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  const cat = p.categories.find(c=>c.id===catId); if(!cat) return;
+  const el = document.getElementById(`catprog-${pid}-${catId}`);
+  if(el) el.textContent = cat.items.filter(i=>i.done).length + ' / ' + cat.items.length;
+}
+
+function updateEmp(pid, field, val) {
+  const p = state.persons.find(x=>x.id===pid); if(!p) return;
+  p[field] = val;
+  if(field==='name'||field==='dept') renderSidebar();
+  autoSave();
+}
+
+function deletePerson(pid) {
+  if(!confirm('この入社者のデータを削除しますか？\nこの操作は元に戻せません。')) return;
+  state.persons = state.persons.filter(p=>p.id!==pid);
+  state.currentId = null;
+  renderSidebar();
+  showOverview();
+  autoSave();
+  showToast('削除しました');
+}
+
+/* ---- OVERVIEW ---- */
+function showOverview() {
+  state.currentId = null;
+  renderSidebar();
+  const area = document.getElementById('content-area');
+  if(!state.persons.length) {
+    area.innerHTML = `<div class="empty-state">
+      <h2>入社者がまだいません</h2>
+      <p>左のサイドバーから入社者を追加してください。</p>
+      <button class="btn btn-accent" onclick="openAddModal()">＋ 入社者を追加する</button>
+    </div>`;
+    return;
+  }
+  const rows = state.persons.map(p => {
+    const all = p.categories.flatMap(c=>c.items);
+    const total=all.length, done=all.filter(i=>i.done).length;
+    const pct=total?Math.round(done/total*100):0;
+    const highTodo=all.filter(i=>i.priority==='high'&&!i.done).length;
+    return `<tr>
+      <td><span class="ov-link" onclick="selectPerson('${p.id}')">${escH(p.name)}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${escH(p.empno||'—')}</td>
+      <td>${escH(p.dept||'—')}</td>
+      <td>${escH(p.date||'—')}</td>
+      <td><div class="mini-bar-wrap">
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+        <span class="mini-pct">${pct}%</span>
+      </div></td>
+      <td style="font-size:12px">${done} / ${total}</td>
+      <td>${highTodo>0?`<span style="color:var(--red);font-weight:700;font-size:12px">${highTodo}件残</span>`:'<span style="color:var(--green);font-size:12px">✓</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="topbar">
+      <div class="topbar-name">入社者 一覧</div>
+      <button class="btn btn-outline btn-sm" onclick="save()">💾 保存</button>
+      <button class="btn btn-accent btn-sm" onclick="openAddModal()">＋ 追加</button>
+    </div>
+    <div class="overview-section">
+      <table class="overview-table">
+        <thead><tr>
+          <th>氏名</th><th>社員番号</th><th>部署</th><th>入社日</th><th>進捗</th><th>完了 / 総数</th><th>必須残り</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ---- ADD MODAL ---- */
+function openAddModal() {
+  document.getElementById('new-name').value='';
+  document.getElementById('new-empno').value='';
+  document.getElementById('new-dept').value='';
+  document.getElementById('new-date').value='';
+  document.getElementById('new-hr').value='';
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('new-name').focus(),50);
+}
+function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); }
+function submitAddPerson() {
+  const name = document.getElementById('new-name').value.trim();
+  if(!name){ document.getElementById('new-name').focus(); return; }
+  const newPerson = {
+    id: genId(), name,
+    dept: document.getElementById('new-dept').value.trim(),
+    empno: document.getElementById('new-empno').value.trim(),
+    date: document.getElementById('new-date').value.trim(),
+    hr: document.getElementById('new-hr').value.trim(),
+    categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
+  };
+  state.persons.push(newPerson);
+  closeAddModal();
+  save();
+  renderSidebar();
+  selectPerson(newPerson.id);
+  showToast(name + ' を追加しました');
+}
+
+/* ---- TOAST ---- */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+/* ---- INIT ---- */
+document.getElementById('add-modal').addEventListener('click', e => {
+  if(e.target===document.getElementById('add-modal')) closeAddModal();
+});
+document.getElementById('edit-modal').addEventListener('click', e => {
+  if(e.target===document.getElementById('edit-modal')) closeEditModal();
+});
+load();
+renderSidebar();
+showOverview();
+</script>
+</body>
+</html>
